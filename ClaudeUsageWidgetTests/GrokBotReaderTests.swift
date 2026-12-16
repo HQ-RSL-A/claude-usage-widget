@@ -257,9 +257,39 @@ final class GrokBotReaderTests: XCTestCase {
 
     // MARK: - Not shown
 
-    func testNewSchemaSaysFormatChanged() async throws {
+    /// The version number alone never stops a reading (v0.6.1, Rahul): Grok Bot bumped it from 2 to 3 without moving a
+    /// field, and v0.6.0 went quiet. A file is read whenever the fields it needs are where they were, whatever its version.
+    func testAnySchemaVersionIsReadWhenTheFieldsAreThere() async throws {
         try writeSlot()
-        try writeUsage(sample(replacing: #""schemaVersion":2"#, with: #""schemaVersion":4"#))
+        for version in [#""schemaVersion":4"#, #""schemaVersion":1"#, #""schemaVersion":null"#] {
+            try writeUsage(sample(replacing: #""schemaVersion":2"#, with: version))
+
+            let state = await reader.read()
+
+            XCTAssertEqual(state, .reading(limits: [ServiceLimit(label: "Weekly", percentUsed: 0.0704, resetsAt: Self.resetsAt)],
+                                           readAt: Self.readAt), version)
+        }
+        // No version at all.
+        try writeUsage(sample(replacing: #""schemaVersion":2,"#, with: ""))
+        let unversioned = await reader.read()
+        XCTAssertEqual(unversioned, .reading(limits: [ServiceLimit(label: "Weekly", percentUsed: 0.0704, resetsAt: Self.resetsAt)],
+                                             readAt: Self.readAt))
+    }
+
+    func testSlotOfAnyVersionIsRead() async throws {
+        try writeUsage()
+        try write(#"{"schemaVersion":2,"value":"\#(Self.slot)"}"#, key: Self.slotKey)
+
+        let state = await reader.read()
+
+        XCTAssertEqual(state, .reading(limits: [ServiceLimit(label: "Weekly", percentUsed: 0.0704, resetsAt: Self.resetsAt)],
+                                       readAt: Self.readAt))
+    }
+
+    /// A version bump that does move the fields still says so, never a wrong number.
+    func testNewVersionWithMovedFieldsSaysFormatChanged() async throws {
+        try writeSlot()
+        try writeUsage(#"{"schemaVersion":4,"value":{"kind":"present","reading":{"weekly":{"percentUsed":7.04},"readAtMs":1793824425618}}}"#)
 
         let state = await reader.read()
 
@@ -297,9 +327,9 @@ final class GrokBotReaderTests: XCTestCase {
             XCTAssertEqual(state, Self.formatChanged, "usage blob: \(json)")
         }
 
-        // The account slot: the same, and a version this reader does not know.
+        // The account slot: the same.
         try writeUsage()
-        let brokenSlot = ["", "not json", #"{"schemaVersion":1,"value":7}"#, #"{"schemaVersion":2,"value":"\#(Self.slot)"}"#]
+        let brokenSlot = ["", "not json", #"{"schemaVersion":1,"value":7}"#]
         for json in brokenSlot {
             try write(json, key: Self.slotKey)
 

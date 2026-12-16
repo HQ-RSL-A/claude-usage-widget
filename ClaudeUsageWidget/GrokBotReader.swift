@@ -31,9 +31,6 @@ final class GrokBotReader: ServiceReader {
     }
 
     private static let slotKey = "sand.client.slice.client-meta.account-slot"
-    private static let slotSchemaVersion = 1
-    /// 2 until Grok Bot 1.11; 3 since (same fields, three added). Any other version is a format this reader has not seen.
-    private static let usageSchemaVersions: Set<Int> = [2, 3]
 
     private static let signInHint = "Open Grok Bot and sign in"
     private static let loadUsageHint = "Open Grok Bot to load its usage"
@@ -55,16 +52,17 @@ final class GrokBotReader: ServiceReader {
     func read() async -> ServiceState {
         // Whose usage to look for.
         guard let slotData = blob(forKey: Self.slotKey) else { return .notSignedIn(hint: Self.signInHint) }
-        guard let slotBlob = try? JSONDecoder().decode(RawSlotBlob.self, from: slotData),
-              slotBlob.schemaVersion == Self.slotSchemaVersion else {
+        // The `schemaVersion` of either file is never checked: Grok Bot bumped the usage file from 2 to 3 (1.11) without
+        // moving a field, and a version check turned that into a blank panel. The fields themselves decide: a file whose
+        // fields moved or changed type still says Grok Bot changed how it saves usage, never a wrong number.
+        guard let slotBlob = try? JSONDecoder().decode(RawSlotBlob.self, from: slotData) else {
             return .unavailable(reason: Self.formatChangedReason)
         }
         guard let slot = slotBlob.value, !slot.isEmpty else { return .notSignedIn(hint: Self.signInHint) }
 
         // That account's weekly usage.
         guard let usageData = usageBlob(forSlot: slot) else { return .notSignedIn(hint: Self.loadUsageHint) }
-        guard let usageBlob = try? JSONDecoder().decode(RawUsageBlob.self, from: usageData),
-              let version = usageBlob.schemaVersion, Self.usageSchemaVersions.contains(version) else {
+        guard let usageBlob = try? JSONDecoder().decode(RawUsageBlob.self, from: usageData) else {
             return .unavailable(reason: Self.formatChangedReason)
         }
         guard let value = usageBlob.value, value.kind == "present" else { return .notSignedIn(hint: Self.loadUsageHint) }
@@ -104,10 +102,9 @@ final class GrokBotReader: ServiceReader {
 // MARK: - What Grok Bot saves
 
 // Every field is optional, so a key that is missing never throws, and keys that are not listed are ignored.
-// A value of the wrong type still throws, and the reader treats that like a new schema version.
+// A value of the wrong type still throws, and the reader treats that as a changed format.
 
 private struct RawSlotBlob: Decodable {
-    let schemaVersion: Int?
     let value: String?
 }
 
@@ -125,6 +122,5 @@ private struct RawUsageBlob: Decodable {
         let kind: String?
         let reading: Reading?
     }
-    let schemaVersion: Int?
     let value: Value?
 }

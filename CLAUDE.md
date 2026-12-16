@@ -7,7 +7,7 @@ Native macOS menu bar app (Swift + AppKit) showing AI plan usage at a glance: Cl
 - **GitHub:** `HQ-RSL-A/claude-usage-widget`
 - **Distribution:** `.dmg` via GitHub Releases (GitHub Actions)
 - **Target:** macOS 13+ (Ventura and later)
-- **Current version:** v0.6.0
+- **Current version:** v0.6.1
 
 ## Stack
 

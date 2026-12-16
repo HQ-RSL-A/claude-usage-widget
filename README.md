@@ -77,7 +77,7 @@ The browser route uses Anthropic's OAuth as Claude Code does; Anthropic publishe
 
 ## Status
 
-v0.6.0 - every AI's usage in one panel, with the lowest limit in your menu bar. macOS only.
+v0.6.1 - every AI's usage in one panel, with the lowest limit in your menu bar. macOS only.
 
 Third-party notices (the Claude and Codex logos): [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 
