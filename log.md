@@ -2,6 +2,35 @@
 
 Newest entry on top.
 
+## 2026-12-15 18:44 PT
+
+Grok Bot stopped showing in the panel. Cause: Grok Bot 1.11.3 now saves its weekly usage file as `schemaVersion: 3`, and the reader only accepted 2, so the panel said "Grok Bot changed how it saves usage". The fields it reads did not move. Fix: accept 2 and 3 (`GrokBotReader.usageSchemaVersions`), test `testSchemaThreeIsRead` from the real shape, unknown-version test moved to 4. 401 tests pass; a one-off harness running the real reader on Rahul's real file read 31% used. Not released yet: the installed app is still v0.6.0.
+
+## 2026-11-04 17:17 PT
+
+Session wrap. Rahul said "I need to download the latest version locally", so his Mac now runs the released v0.6.0 DMG in `/Applications`. Checked after install:
+- version 0.6.0, ad-hoc linker signature (CI's build)
+- no password dialog in 20 s
+- 0.0% CPU
+- the menu bar shows the Claude mark and "77% remain"
+
+The local build it replaced was copied to the session scratchpad and will vanish with it. At his word, UseReserve was removed. Its app and its `~/Library/Preferences/app.usereserve.plist` were moved to the Trash, not emptied. The widget is now his only usage meter.
+
+**State:** GitHub has `main`, the tag `v0.6.0` and its release, and nothing else. The local repo has only `main`, in step with `origin/main` apart from this entry. HQ-188 (battery and password) and HQ-189 (UseReserve-style panel) are closed.
+
+**Next steps for whoever picks this up cold:**
+- Open follow-ups are on Linear. HQ-142 holds the deferred review notes, now including v0.6.0's can-wait list. HQ-143 is removing the embedded login. HQ-118 is the 80% notification.
+- Replacing the app may have reset Open at Login. If the widget is missing after a restart, Rahul turns it back on in the "..." menu.
+- Never driven live:
+  - waking from sleep
+  - the real "..." menu show/hide
+  - a light menu bar
+  - macOS 13
+  - Codex against ChatGPT (not installed, OpenAI cancelled 2026-10-30)
+
+  When Codex gets signed in again, check its section first: the endpoint and headers come from CodexBar.
+- The decisions made on Rahul's behalf are in `docs/plans/2026-11-04-v0.6.0-rulings.md`.
+
 ## 2026-11-04 17:05 PT
 
 v0.6.0 is released: https://github.com/HQ-RSL-A/claude-usage-widget/releases/tag/v0.6.0. Rahul picked "1": merge and release.

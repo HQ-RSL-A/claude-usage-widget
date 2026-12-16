@@ -32,7 +32,8 @@ final class GrokBotReader: ServiceReader {
 
     private static let slotKey = "sand.client.slice.client-meta.account-slot"
     private static let slotSchemaVersion = 1
-    private static let usageSchemaVersion = 2
+    /// 2 until Grok Bot 1.11; 3 since (same fields, three added). Any other version is a format this reader has not seen.
+    private static let usageSchemaVersions: Set<Int> = [2, 3]
 
     private static let signInHint = "Open Grok Bot and sign in"
     private static let loadUsageHint = "Open Grok Bot to load its usage"
@@ -63,7 +64,7 @@ final class GrokBotReader: ServiceReader {
         // That account's weekly usage.
         guard let usageData = usageBlob(forSlot: slot) else { return .notSignedIn(hint: Self.loadUsageHint) }
         guard let usageBlob = try? JSONDecoder().decode(RawUsageBlob.self, from: usageData),
-              usageBlob.schemaVersion == Self.usageSchemaVersion else {
+              let version = usageBlob.schemaVersion, Self.usageSchemaVersions.contains(version) else {
             return .unavailable(reason: Self.formatChangedReason)
         }
         guard let value = usageBlob.value, value.kind == "present" else { return .notSignedIn(hint: Self.loadUsageHint) }

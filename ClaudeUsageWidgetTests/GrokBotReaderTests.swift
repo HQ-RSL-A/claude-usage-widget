@@ -259,11 +259,30 @@ final class GrokBotReaderTests: XCTestCase {
 
     func testNewSchemaSaysFormatChanged() async throws {
         try writeSlot()
-        try writeUsage(sample(replacing: #""schemaVersion":2"#, with: #""schemaVersion":3"#))
+        try writeUsage(sample(replacing: #""schemaVersion":2"#, with: #""schemaVersion":4"#))
 
         let state = await reader.read()
 
         XCTAssertEqual(state, Self.formatChanged)
+    }
+
+    /// Grok Bot 1.11 saves schema 3 (seen 2026-12-15): the fields the reader needs are where they were, and it adds
+    /// `prepaidBalanceCents`, `wouldRefuseSend` and `readForTeamId`. Version 2 rejected it and the panel went quiet.
+    func testSchemaThreeIsRead() async throws {
+        try writeSlot()
+        try writeUsage(#"""
+        {"schemaVersion":3,"value":{"kind":"present","selectedTeamId":null,
+         "reading":{"usage":{"percentUsed":31.48,"nextResetMs":1794345715756,
+         "isSandTrial":false,"hasNonZeroIncludedLimit":true,"isTeamSeat":false,
+         "onDemand":null,"prepaidBalanceCents":0,"wouldRefuseSend":false,
+         "grokPlanLabel":"Grok Bot Plan","unifiedPlanName":"Premium","readForTeamId":null},
+         "readAtMs":1793824425618},"expiresAtMs":1793910825946}}
+        """#)
+
+        let state = await reader.read()
+
+        XCTAssertEqual(state, .reading(limits: [ServiceLimit(label: "Weekly", percentUsed: 0.3148, resetsAt: Self.resetsAt)],
+                                       readAt: Self.readAt))
     }
 
     func testBlobsThatCannotBeReadSayFormatChanged() async throws {
