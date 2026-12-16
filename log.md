@@ -8,6 +8,8 @@ v0.6.1 (Rahul: "option one", release it). The Grok Bot reader no longer checks `
 
 Real-Mac pass: Release archive with CI's flags installed over v0.6.0 (old app moved to the Trash, a copy in the session scratchpad). No SecurityAgent in 25 s, 0.0% CPU, `THIRD-PARTY-NOTICES.md` in Resources. Tooltip: "Claude Weekly: 91% left" and "Grok Bot Weekly: 99% left, resets Tue 1:21 PM", matching the file Grok Bot wrote at 6:45 PM after its weekly reset (0.67% used). The popover's Accessibility dump came back empty twice; not retried, the tooltip reads the same states.
 
+Released: tag v0.6.1 on d06b48f, CI green (tests and DMG), CI's DMG installed on Rahul's Mac (0.6.1, no prompt, 0.0% CPU, Grok Bot 99% left). v0.6.0's release, DMG and tag deleted (its commit: 941ef2fed1fa202a9cb5650a7b21c7ab0a6d26ca). HQ-639 Done.
+
 ## 2026-12-15 18:44 PT
 
 Grok Bot stopped showing in the panel. Cause: Grok Bot 1.11.3 now saves its weekly usage file as `schemaVersion: 3`, and the reader only accepted 2, so the panel said "Grok Bot changed how it saves usage". The fields it reads did not move. Fix: accept 2 and 3 (`GrokBotReader.usageSchemaVersions`), test `testSchemaThreeIsRead` from the real shape, unknown-version test moved to 4. 401 tests pass; a one-off harness running the real reader on Rahul's real file read 31% used. Not released yet: the installed app is still v0.6.0.
